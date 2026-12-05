@@ -1,6 +1,6 @@
 [package]
 name = "replicant-trainer"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "Single-player trainer for NieR Replicant ver.1.22474487139 (Steam): auto-fishing"
 authors = ["Oz Vessalius (@Silhatote)"]

@@ -104,8 +104,14 @@ the original compare. The trainer records the bait (`+0x54`) while a session run
 it ends it posts `UseItem(itemManager, bait)`, retrying every 1.5 s for up to 30 s, until the
 bait count reaches 0.
 
-A big fish pulls the player a few steps back while it is landed (`Fishing_Up_L`), out of the
-spot's volume, so the game would refuse the next cast. A second hook replaces the
+A big fish pulls the player a few steps back while it is landed, out of the spot's volume, so
+the game would refuse the next cast. State 5 picks the landing by the fish's size class
+(`+0x150`: 0 small, 1 big, 2 tiny): `cmp dword [rdi+0x150],1; ...; jne` (`0x3A5F34`) plays motion
+8 of the manager's player-motion table (`+0x1FC4`, motion 378) for a big fish and motion 7 (374)
+otherwise, through `0x3A9930(manager, index, speed, ...)`; `0x3A9AD0` does the same for the rod
+(`+0x1FE8`). Motion 378 carries root motion that walks the player back. Auto-fish turns that
+`jne` into `jmp`, so big fish land with the small motion: measured, the player moves 0.12 units
+instead of several. As a fallback, a second hook replaces the
 `call spotAt(player)` of case 13 (`0x6CFC91`, 5 bytes): while the mailbox's spot slot is set it
 answers with that spot; otherwise it calls `spotAt` and remembers the answer. The trainer sets
 the slot to the last spot only if the player is within 1 unit of where they stood when the

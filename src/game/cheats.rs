@@ -213,6 +213,14 @@ fn auto_fish(p: &Process, s: &Sigs, land: bool) -> Result<Installed, String> {
         }
     }
 
+    // A big fish (a shark) lands with the player walking a few steps back, away from the
+    // water and out of the fishing spot: land it with the small motion, where they stay put.
+    if let Some(landing) = s.big_landing {
+        if let Err(e) = c.patch(p, landing, &[0xEB]) {
+            return c.fail(p, e);
+        }
+    }
+
     // Recasting and closing the results box call game functions; without the per-frame hook
     // the module still hooks and lands the fish.
     if let Some(frame) = s.frame_hook {
@@ -227,8 +235,8 @@ fn auto_fish(p: &Process, s: &Sigs, land: bool) -> Result<Installed, String> {
 /// where no volatile register is live, so it only has to align the stack around the call.
 ///
 /// With it goes a hook on the fishing case of the player's item action, where it asks which
-/// fishing spot the player stands in: a big fish pulls the player a few steps back, out of the
-/// spot, and the game would refuse the next cast. While the mailbox's `SPOT` is set the hook
+/// fishing spot the player stands in: if the player was moved out of the spot anyway (the big
+/// landing patch is missing, say), the game would refuse the next cast. While the mailbox's `SPOT` is set the hook
 /// answers with it; otherwise it asks the game and remembers the answer in `LAST_SPOT`.
 fn frame_mailbox(p: &Process, c: &mut Installed, s: &Sigs, frame: u64) -> Result<(), String> {
     let original = p.read_vec(frame, 7).ok_or("could not read the game's code")?;

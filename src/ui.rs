@@ -559,7 +559,7 @@ fn detail_panel(app: &mut App, ui: &mut Ui, painter: &Painter, r: Rect, now: f64
     let text_h = galley.size().y;
     // The panel is as tall as its content.
     let controls = match id {
-        CheatId::AutoFish => 132.0,
+        CheatId::AutoFish => 156.0,
     };
     let height = 30.0 + 14.0 + text_h + 32.0 + controls;
     let r = Rect::from_min_size(r.min, vec2(r.width(), height.min(r.height())));
@@ -598,6 +598,7 @@ fn detail_panel(app: &mut App, ui: &mut Ui, painter: &Painter, r: Rect, now: f64
             );
             for (k, line) in [
                 "The results stay up a moment, then close by themselves.",
+                "Big fish land without dragging Nier back from the water.",
                 "Clicks and keys can't reel the line in; F1 gives you the rod back.",
             ]
             .iter()

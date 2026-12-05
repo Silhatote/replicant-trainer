@@ -18,6 +18,10 @@ const FLOAT_SETTLE: &str = "F3 0F 10 83 BC 00 00 00 0F 2F 83 C0 00 00 00 72 ?? C
 /// mov byte [rbx+52],1 (landed)`. The hook replaces the `mov` and the `call` (8 bytes).
 const FISH_FIGHT: &str =
     "48 8B CF E8 ?? ?? ?? ?? 84 C0 74 06 C6 43 52 01 EB ?? 48 8B CF E8 ?? ?? ?? ?? 84 C0 75";
+/// The fish comes out of the water: `cmp dword [rdi+150],1 (a big fish); movss xmm8,[...];
+/// jne small; mov rax,[rdi+C8]`. A big fish plays the player's big landing motion, which walks
+/// the player a few steps back; the `jne` at +0x10 picks the small one.
+const BIG_LANDING: &str = "83 BF 50 01 00 00 01 F3 44 0F 10 05 ?? ?? ?? ?? 75 ?? 48 8B 87 C8 00 00 00";
 /// The fishing manager's update (`rcx` = the manager, a global).
 const FISH_UPDATE: &str =
     "40 53 48 83 EC 50 48 8B D9 0F 29 74 24 40 0F 28 F1 F3 0F 11 B1 ?? ?? 00 00 48 8D 0D";
@@ -69,6 +73,8 @@ pub struct Sigs {
     /// after them.
     pub settle_input: Option<u64>,
     pub settle_timer: Option<u64>,
+    /// The `jne` that skips the big landing motion when the fish isn't big.
+    pub big_landing: Option<u64>,
     /// The input manager the hooked `lea` loads.
     pub input: Option<u64>,
     /// Where the struggle hook goes (`mov rcx,rdi; call fishIsWornOut`).
@@ -143,6 +149,7 @@ impl Sigs {
                 .map(|o| abs(o + 0x72).wrapping_add_signed(image[o + 0x71] as i8 as i64)),
             settle_input: settle.map(|o| abs(o - 0x9F)),
             settle_timer: settle.map(abs),
+            big_landing: at(BIG_LANDING).map(|o| abs(o + 0x10)),
             fish_fight: fight.map(abs),
             fish_worn_out: fight.map(|o| rip_target(&image, base, o + 3, 1, 5)),
             fish_manager: manager,

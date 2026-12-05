@@ -11,7 +11,7 @@ scenery, a floating support unit that reports what happens, and an event log.
 
 | Key | Module | What it does |
 | --- | ------ | ------------ |
-| F1 | **Auto-fish** | Cast your line and let go of the controls: the false nibbles are ignored and the real bite is hooked the moment the float sinks. The fish is landed at once, or, with *Land the fish at once* off, you fight it yourself. Then the results close by themselves and the same bait is cast again, until it runs out (*Cast the same bait again*). |
+| F1 | **Auto-fish** | Cast your line and let go of the controls: the false nibbles are ignored and the real bite is hooked the moment the float sinks. The fish is landed at once, or, with *Land the fish at once* off, you fight it yourself. Big fish land without dragging Nier back from the water. Then the results close by themselves and the same bait is cast again, until it runs out (*Cast the same bait again*). |
 
 The trainer connects on its own when the game opens, re-applies the modules you left on, and
 takes every change out of the game when you turn a module off or close the trainer.
